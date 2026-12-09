@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111318">
+  <title>InstrumentalCraft — Note Block Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="InstrumentalCraft home"><span>Instrumental</span><b>Craft</b></a>
+      <div class="project-meta">
+        <span class="live-dot"></span><span>UNTITLED PROJECT</span><span class="meta-divider"></span><span id="projectLength">00:08</span><span class="meta-divider"></span><span id="saveStatus">LOCAL SAVE</span>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-quiet" id="newProjectBtn">New</button>
+        <button class="btn btn-quiet" id="resetProgressBtn" title="Reset all saved progress">Reset</button>
+        <button class="btn btn-secondary" id="importBtn" type="button"><span class="btn-icon">↥</span> Import JSON</button>
+        <div class="menu-wrap">
+          <button class="btn btn-primary" id="exportBtn" aria-haspopup="true" aria-expanded="false"><span class="btn-icon">↧</span> Export</button>
+          <div class="action-menu" id="exportMenu" role="menu" hidden>
+            
+            <button type="button" role="menuitem" data-export="midi">MIDI <small>Notes and tempo</small></button>
+            <button type="button" role="menuitem" data-export="json">Project JSON <small>Editable project</small></button>
+          </div>
+        </div>
+        <button class="icon-btn help-btn" id="helpBtn" aria-label="Help">?</button>
+        <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
+      </div>
+    </header>
+
+    <main>
+      <section class="transport-panel">
+        <div class="transport-left">
+          <button class="transport-button play" id="playBtn" aria-label="Play"><span class="play-symbol">▶</span></button>
+          <button class="transport-button" id="pauseBtn" aria-label="Pause"><span>Ⅱ</span></button>
+          <button class="transport-button" id="restartBtn" aria-label="Restart"><span>↺</span></button>
+          <div class="transport-divider"></div>
+          <div class="time-readout"><small>PLAYHEAD</small><strong id="timeDisplay">00:00.00</strong></div>
+        </div>
+        <div class="transport-center">
+          <div class="setting"><label for="bpmInput">TEMPO</label><div class="stepper"><button data-step="-1" data-target="bpmInput">−</button><input id="bpmInput" type="number" step="any" value="89"><button data-step="1" data-target="bpmInput">+</button><span>BPM</span></div></div>
+          <div class="setting"><label for="stepsInput">GRID</label><div class="stepper"><button data-step="-1" data-target="stepsInput">−</button><input id="stepsInput" type="number" min="1" step="1" value="32"><button data-step="1" data-target="stepsInput">+</button><span>STEPS</span></div></div>
+        </div>
+        <div class="transport-right"><span class="decoder-status" id="decoderStatus">FSB ENGINE · LOADING</span><span class="status-label" id="statusLabel">READY TO CREATE</span><div class="master-meter"><i id="meterFill"></i></div></div>
+      </section>
+
+      <section class="workspace">
+        <aside class="track-rail">
+          <div class="rail-head"><span>TRACKS</span><button class="add-track" id="addTrackBtn" title="Add track">+</button></div>
+          <div id="trackLabels" class="track-labels"></div>
+        </aside>
+        <section class="timeline-wrap">
+          <div class="ruler-wrap">
+            <div class="ruler-corner"><span>NOTE / INSTRUMENT</span></div>
+            <div class="ruler" id="ruler"></div>
+          </div>
+          <div class="timeline-scroll" id="timelineScroll">
+            <div class="timeline-canvas" id="timelineCanvas"></div>
+          </div>
+        </section>
+      </section>
+
+      <section class="library">
+        <div class="library-heading">
+          <div><span class="eyebrow">SOUND LIBRARY</span><h2>Blocks &amp; instruments</h2></div>
+          <div class="library-hint"><span class="drag-glyph">⠿</span> Drag a block, or select it and tap a matching lane</div>
+        </div>
+        <div class="library-tabs">
+          <button class="tab active" data-tab="notes">Note blocks <span>25</span></button>
+          <button class="tab" data-tab="instruments">Instrument blocks <span>20</span></button>
+        </div>
+        <div class="library-content" id="libraryContent"></div>
+        <div class="selection-bar"><span id="placementMode" aria-live="polite">Click a library block to select it, then click the grid</span><span id="selectionCount">No blocks selected</span><button class="btn btn-quiet" id="deleteSelectedBtn" type="button" disabled><span class="btn-icon">×</span>Delete selected</button></div>
+        <div class="library-footer"><span><kbd>CTRL / CMD</kbd> + click to multi-select · <kbd>DEL</kbd> to delete</span><span>Touch: hold to select · drag to move · tap × to delete a track</span></div>
+      </section>
+    </main>
+    <aside class="operation-progress" id="operationProgress" role="status" aria-live="polite" hidden>
+      <div class="operation-progress-heading"><strong id="operationTitle">Processing</strong><span id="operationPercent"></span></div>
+      <p id="operationMessage">Preparing...</p>
+      <progress id="operationBar" max="100" value="0"></progress>
+    </aside>
+    <footer class="footer"><span>INSTRUMENTALCRAFT <i>•</i> NOTE BLOCK STUDIO</span><span>FSB sample playback · Minecraft pitch mapping</span><small class="copyright">Todos os Direitos Reservados a Arichel dos Santos Moron</small></footer>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" aria-hidden="true">
+    <section class="help-modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="modal-close" id="closeHelp" aria-label="Close">×</button>
+      <div class="modal-kicker">QUICK GUIDE</div><h2 id="helpTitle">Make music, one block at a time.</h2>
+      <p class="modal-intro">InstrumentalCraft turns the Minecraft Note Block workflow into a visual music sequencer.</p>
+      <div class="guide-grid">
+        <article><b>01 / Build a track</b><p>Each track has two lanes. The upper lane holds Note Blocks (pitch); the lower lane holds instrument blocks (timbre).</p></article>
+        <article><b>02 / Pair your blocks</b><p>Place a note and an instrument in the same column. The instrument directly below defines how that note sounds.</p></article>
+        <article><b>03 / Change pitch</b><p>Click a placed Note Block to cycle through pitches 00–24. It plays a preview each time. Pitch 24 wraps back to 00.</p></article>
+        <article><b>04 / Arrange time</b><p>Columns are steps. Tempo controls their duration. Use Play, Pause and Restart to audition your arrangement.</p></article>
+        <article><b>05 / Edit freely</b><p>Drag blocks from the library or select one and click a matching lane. Use Ctrl/Cmd-click to select multiple blocks, then Delete. Touch users can drag blocks to move them.</p></article>
+        <article><b>06 / Save a project</b><p>Projects autosave in this browser. You can also export or import a project as JSON.</p></article>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
